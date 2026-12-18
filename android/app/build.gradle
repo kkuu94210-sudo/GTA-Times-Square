@@ -1,0 +1,41 @@
+plugins {
+    id "com.android.application"
+}
+
+def webBuild = file("../../dist")
+
+android {
+    namespace "com.gtatimessquare.game"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.gtatimessquare.game"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir(webBuild)
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.13.0"
+}
+
+tasks.register("verifyWebBuild") {
+    inputs.dir(webBuild)
+    doLast {
+        if (!new File(webBuild, "index.html").isFile() || !new File(webBuild, "assets").isDirectory()) {
+            throw new GradleException("Run the Vite production build first; expected dist/index.html and dist/assets.")
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("verifyWebBuild")
+}
