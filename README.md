@@ -44,6 +44,21 @@ You can use your phone as the controller: tilt it to steer.
 3. Scan the code with your phone's camera.
 4. Your phone warns that the connection is not private, because the game makes its own certificate. Accept the warning to continue.
 
+## Android APK
+
+The Android app is a native WebView wrapper around the existing Vite production build; it does not replace the game or its assets. The debug APK bundles the full `dist/` output, including `public/assets`, and can launch without a network connection. It uses landscape orientation, immersive fullscreen and hardware-accelerated WebView rendering. A keyboard or supported Bluetooth gamepad can control the game. The companion phone-controller page remains in `phone/`, but its relay is a development-server feature and is not included in the standalone APK.
+
+Every push, pull request and manual workflow run builds an installable, debug-signed APK. Download the `gta-times-square-debug-apk` artifact from the completed **Android debug APK** workflow. Debug signing uses the standard local debug key; no signing secrets are needed.
+
+To build locally, first run `pnpm install --frozen-lockfile` and `pnpm build`, then build `android/` with JDK 17, Gradle 8.11.1 and Android SDK Platform 35:
+
+```sh
+cd android
+gradle --no-daemon :app:assembleDebug
+```
+
+The `BUILDINGS` label is the point where the game synchronously generates procedural city geometry. A renderer or memory failure there is plausible on constrained devices, but this repository contains no AppMint crash log or Android device evidence establishing the cause. The wrapper preserves the game's current quality settings, records the last boot phase and WebView renderer exit details, and displays a diagnostic instead of automatically restarting after a renderer exit. This is diagnostic instrumentation, not a verified fix for the reported crash.
+
 ## Credits and licence
 
 The code is released under the [MIT licence](LICENSE). The MIT licence does not cover the assets. Each asset keeps its own licence, listed in [CREDITS.md](CREDITS.md). The title artwork and Port Authority textures are not licensed for reuse.
